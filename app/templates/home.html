@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-file-invoice-dollar"></i> Contas</h5>
+                <h2 class="mb-0">{{ contas }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-users"></i> Entidades</h5>
+                <h2 class="mb-0">{{ entidades }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-user-shield"></i> Usuários</h5>
+                <h2 class="mb-0">{{ users }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Gráficos Mensais</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficoMensal" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Carregar dados do gráfico
+    $.get('{{ url_for("main.grafico") }}', function(data) {
+        if (data.success) {
+            const ctx = document.getElementById('graficoMensal').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.meses,
+                    datasets: [{
+                        label: 'Empréstimos',
+                        data: data.emprestimos,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1
+                    }, {
+                        label: 'Clientes',
+                        data: data.clientes,
+                        borderColor: 'rgb(255, 99, 132)',
+                        tension: 0.1
+                    }, {
+                        label: 'Despesas',
+                        data: data.despesas,
+                        borderColor: 'rgb(54, 162, 235)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

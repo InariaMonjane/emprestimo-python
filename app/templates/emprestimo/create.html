@@ -1,0 +1,261 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Novo Empréstimo{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Registrar Novo Empréstimo</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('emprestimos.store') }}" id="emprestimoForm">
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <label class="form-label">Nº. Cliente *</label>
+                    <div class="input-group">
+                        {% if cliente %}
+                            <input type="hidden" name="cliente" value="{{ cliente.id }}">
+                            <input type="text" class="form-control" value="{{ cliente.id }}" readonly>
+                            <button class="btn btn-danger" type="button" id="btnNumero">
+                                <i class="fas fa-info"></i>
+                            </button>
+                        {% else %}
+                            <input type="number" class="form-control" name="cliente" id="inputCliente" placeholder="Procurar cliente..." required>
+                            <button class="btn btn-dark" type="button" id="btnNumero">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Ref. Nº</label>
+                    <input type="number" class="form-control" name="referencia" id="inputReferencia" 
+                           value="{% if cliente %}{{ cliente.emprestimos|length + 1 }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">BI</label>
+                    <input type="text" class="form-control" id="inputBi" 
+                           value="{% if cliente %}{{ cliente.bi }}{% endif %}" 
+                           placeholder="Número do BI" disabled>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nome</label>
+                    <input type="text" class="form-control" id="inputNome" 
+                           value="{% if cliente %}{{ cliente.nome }}{% endif %}" 
+                           placeholder="Nome" disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Apelido</label>
+                    <input type="text" class="form-control" id="inputApelido" 
+                           value="{% if cliente %}{{ cliente.apelido }}{% endif %}" 
+                           placeholder="Apelido" disabled>
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Valor do Empréstimo *</label>
+                    <input type="number" step="0.01" class="form-control inputForm" name="emprestimo" id="valorEmprestimo" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Número de Prestações *</label>
+                    <input type="number" class="form-control inputForm" name="prestacoes" id="numPrestacoes" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Taxa (%) *</label>
+                    <input type="number" step="0.01" class="form-control inputForm" name="taxa" id="taxa" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Dias *</label>
+                    <input type="number" class="form-control inputForm" name="dias" id="dias" min="1" max="28" value="15" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="input-group mb-2">
+                    <span class="input-group-text">Quantidade das Garantias</span>
+                    <input type="number" class="form-control" name="inputGarantias" id="inputGarantias" value="0" min="0">
+                    <button class="btn btn-dark" type="button" id="btnGarantias">Criar tabela</button>
+                </div>
+                <div class="table-responsive" style="max-height: 300px;">
+                    <table class="table table-sm table-bordered">
+                        <tbody id="tableGarantias"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <h5>Simulação de Prestações</h5>
+                <div class="table-responsive" style="max-height: 300px;">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th style="width: 14%">Capital</th>
+                                <th style="width: 10%">Taxa</th>
+                                <th style="width: 14%">Juros</th>
+                                <th style="width: 10%">Capital</th>
+                                <th style="width: 14%">Única modalidade</th>
+                                <th style="width: 14%">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="linhas"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Registrar Empréstimo
+            </button>
+            <a href="{{ url_for('emprestimos.index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simulador automático quando campos perdem o foco
+    $(function(){
+        $('.inputForm').blur(function(event){
+            let emprestimo = $('input[name="emprestimo"]').val();
+            let prestacoes = $('input[name="prestacoes"]').val();
+            let taxa = $('input[name="taxa"]').val();
+            let dias = $('input[name="dias"]').val();
+            
+            if(emprestimo != '' && prestacoes != '' && taxa != '' && dias != ''){
+                let tabela = '';
+                $.ajax({
+                    url: "{{ url_for('simulador.start') }}",
+                    type: "POST",
+                    data: {
+                        emprestimo: emprestimo,
+                        prestacoes: prestacoes,
+                        taxa: taxa,
+                        dias: dias
+                    },
+                    dataType: 'json',
+                    success: function(response){
+                        if(response.success){
+                            response.emprestimo.forEach(function(prestacao){
+                                tabela += `<tr>
+                                    <td>${parseFloat(prestacao.capital).toFixed(2)}</td>
+                                    <td>${(parseFloat(prestacao.taxa) * 100).toFixed(2)}%</td>
+                                    <td>${parseFloat(prestacao.juros).toFixed(2)}</td>
+                                    <td>${parseFloat(prestacao.AmCapital).toFixed(2)}</td>
+                                    <td>${parseFloat(prestacao.valorPrestacao).toFixed(2)}</td>
+                                    <td>${prestacao.dataPrevista}</td>
+                                </tr>`;
+                            });
+                            tabela += `<tr class="table-info">
+                                <th colspan="2" class="text-center">---</th>
+                                <th>${parseFloat(response.totalJuros).toFixed(2)}</th>
+                                <th>${parseFloat(response.totalCapital).toFixed(2)}</th>
+                                <th class="text-center">${parseFloat(response.totalPagar).toFixed(2)}</th>
+                                <th class="text-center">---</th>
+                            </tr>`;
+                            $('#linhas').html(tabela);
+                        }
+                    },
+                    error: function(){
+                        $('#linhas').html('<tr><td colspan="6" class="text-danger">Erro ao calcular prestações</td></tr>');
+                    }
+                });
+            } else {
+                $('#linhas').html("");
+            }
+        });
+        
+        // Botão para criar tabela de garantias
+        $('#btnGarantias').click(function(event){
+            event.preventDefault();
+            let total = parseInt($('#inputGarantias').val()) || 0;
+            let tabelaGarantias = '';
+            
+            if (total > 0) {
+                tabelaGarantias += `<tr>
+                    <td class="font-weight-bold">Descrição</td>
+                    <td class="font-weight-bold">Ano de compra</td>
+                    <td class="font-weight-bold">Valor de avaliação</td>
+                </tr>`;
+                for(let i = 0; i < total; i++){
+                    tabelaGarantias += `<tr>
+                        <td>
+                            <input type="text" name="descricao[${i}]" class="form-control form-control-sm" placeholder="Descrição">
+                        </td>
+                        <td>
+                            <input type="number" name="ano[${i}]" class="form-control form-control-sm" placeholder="Ano">
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" name="valor[${i}]" class="form-control form-control-sm" placeholder="Valor">
+                        </td>
+                    </tr>`;
+                }
+                $('#tableGarantias').html(tabelaGarantias);
+            } else {
+                $('#tableGarantias').html('');
+            }
+        });
+        
+        // Botão para buscar dados do cliente
+        $('#btnNumero').click(function(event){
+            event.preventDefault();
+            let clienteId = $('input[name="cliente"]').val() || $('#inputCliente').val();
+            
+            if(clienteId != ''){
+                $.ajax({
+                    url: "{{ url_for('clientes.get_data_client') }}",
+                    type: "POST",
+                    data: {cliente: clienteId},
+                    dataType: 'json',
+                    success: function(response){
+                        if(response.success){
+                            const msg = response.message;
+                            $('#inputReferencia').val(msg.referencia);
+                            $('#inputBi').val(msg.bi);
+                            $('#inputNome').val(msg.nome);
+                            $('#inputApelido').val(msg.apelido);
+                            if($('#inputCliente').length){
+                                $('#inputCliente').val(msg.id);
+                            }
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function(){
+                        toastr.error('Erro ao buscar dados do cliente');
+                    }
+                });
+            }
+        });
+        
+        // Se o cliente já estiver definido, buscar dados automaticamente
+        {% if cliente %}
+        $(document).ready(function(){
+            let clienteId = $('input[name="cliente"]').val();
+            if(clienteId){
+                $.ajax({
+                    url: "{{ url_for('clientes.get_data_client') }}",
+                    type: "POST",
+                    data: {cliente: clienteId},
+                    dataType: 'json',
+                    success: function(response){
+                        if(response.success){
+                            const msg = response.message;
+                            $('#inputReferencia').val(msg.referencia);
+                            $('#inputBi').val(msg.bi);
+                            $('#inputNome').val(msg.nome);
+                            $('#inputApelido').val(msg.apelido);
+                        }
+                    }
+                });
+            }
+        });
+        {% endif %}
+    });
+</script>
+{% endblock %}

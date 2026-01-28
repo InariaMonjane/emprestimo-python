@@ -1,0 +1,103 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Caixa{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Consulta de Conta</h4>
+    </div>
+    <div class="card-body">
+        <form id="consultaForm" class="mb-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Número da Conta</label>
+                    <input type="number" class="form-control" id="contaId" name="conta" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Taxa de Multa (%)</label>
+                    <input type="number" step="0.01" class="form-control" id="taxaMulta" value="0" required>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="button" class="btn btn-primary" id="consultarBtn">
+                        <i class="fas fa-search"></i> Consultar
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div id="resultadoConsulta"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $('#consultarBtn').click(function() {
+        const contaId = $('#contaId').val();
+        const taxaMulta = $('#taxaMulta').val();
+        
+        if (!contaId) {
+            toastr.error('Por favor, informe o número da conta');
+            return;
+        }
+        
+        $.post('{{ url_for("emprestimos.get_data_emprestimo") }}', {
+            conta: contaId,
+            taxa: taxaMulta
+        }, function(data) {
+            if (data.success) {
+                const msg = data.message;
+                let html = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Cliente: ${msg.cliente.nome}</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <strong>Telefone:</strong> ${msg.cliente.telefone}
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Referência:</strong> ${msg.cliente.referencia}
+                                </div>
+                            </div>
+                `;
+                
+                if (data.estado && msg.prestacao) {
+                    html += `
+                        <div class="alert alert-info">
+                            <h6>Prestação Atual</h6>
+                            <p><strong>Número:</strong> ${msg.prestacao.numero}ª</p>
+                            <p><strong>Valor a Pagar:</strong> ${msg.prestacao.vPrestacao.toFixed(2)} MT</p>
+                            <p><strong>Multa:</strong> ${msg.prestacao.multa.toFixed(2)} MT</p>
+                            <p><strong>Total a Pagar:</strong> ${msg.prestacao.vPagar.toFixed(2)} MT</p>
+                            <p><strong>Atraso:</strong> ${msg.prestacao.atraso} dias</p>
+                        </div>
+                        <form method="POST" action="{{ url_for('caixa.pay') }}">
+                            <input type="hidden" name="prestacao_id" value="${msg.prestacao.id}">
+                            <input type="hidden" name="multa" value="${msg.prestacao.multa}">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check"></i> Registrar Pagamento
+                            </button>
+                        </form>
+                    `;
+                } else {
+                    html += `<div class="alert alert-warning">Todas as prestações foram pagas.</div>`;
+                }
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+                
+                $('#resultadoConsulta').html(html);
+            } else {
+                toastr.error(data.message);
+            }
+        }).fail(function() {
+            toastr.error('Erro ao consultar conta');
+        });
+    });
+</script>
+{% endblock %}

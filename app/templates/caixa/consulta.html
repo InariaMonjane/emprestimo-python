@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Consulta de Caixa{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Prestações Pagas</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Empréstimo</th>
+                        <th>Valor</th>
+                        <th>Multa</th>
+                        <th>Data Pagamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for conta in contas %}
+                    <tr>
+                        <td>{{ conta.numero }}</td>
+                        <td>{{ conta.emprestimo.cliente.nome_completo }}</td>
+                        <td>#{{ conta.emprestimo.id }}</td>
+                        <td>{{ "%.2f"|format(conta.opcao1) }} MT</td>
+                        <td>{{ "%.2f"|format(conta.vMulta) }} MT</td>
+                        <td>{{ conta.dataPagamento.strftime('%d/%m/%Y') if conta.dataPagamento else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

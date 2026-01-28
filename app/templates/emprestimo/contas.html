@@ -1,0 +1,53 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Contas do Dia{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Empréstimos Registrados Hoje</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Valor</th>
+                        <th>Prestações</th>
+                        <th>Taxa</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for conta in contas %}
+                    <tr>
+                        <td>{{ conta.id }}</td>
+                        <td>{{ conta.cliente.nome_completo }}</td>
+                        <td>{{ "%.2f"|format(conta.emprestimo) }} MT</td>
+                        <td>{{ conta.prestacoes }}</td>
+                        <td>{{ conta.taxa }}%</td>
+                        <td>
+                            <span class="badge bg-{{ 'warning' if conta.situacao == 'Pendente' else 'success' }}">
+                                {{ conta.situacao }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if conta.candelete %}
+                            <a href="{{ url_for('emprestimos.destroy', emprestimo_id=conta.id) }}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Tem certeza que deseja remover?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

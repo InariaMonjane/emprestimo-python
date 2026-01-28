@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Prestações em Mora{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Prestações em Atraso</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Empréstimo</th>
+                        <th>Valor</th>
+                        <th>Data Prevista</th>
+                        <th>Atraso (dias)</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in mora %}
+                    <tr>
+                        <td>{{ p.numero }}</td>
+                        <td>{{ p.emprestimo.cliente.nome_completo }}</td>
+                        <td>#{{ p.emprestimo.id }}</td>
+                        <td>{{ "%.2f"|format(p.opcao1) }} MT</td>
+                        <td>{{ p.dataPrevista.strftime('%d/%m/%Y') }}</td>
+                        <td><span class="badge bg-danger">{{ p.atraso }}</span></td>
+                        <td>
+                            <a href="{{ url_for('caixa.show', emprestimo_id=p.emprestimo.id) }}" 
+                               class="btn btn-sm btn-warning">
+                                <i class="fas fa-exclamation-triangle"></i> Ver Detalhes
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

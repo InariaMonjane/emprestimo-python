@@ -1,0 +1,136 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Nova Entidade{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Cadastrar Nova Entidade</h4>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('clientes.create') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Tipo de Entidade *</label>
+                    <select class="form-select" name="tipo_de_entidade" required>
+                        <option value="">Selecione a entidade</option>
+                        <option value="Comerciante">Comerciante</option>
+                        <option value="Funcionario">Funcionario</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-control" name="email" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Processo *</label>
+                    <select class="form-select" name="processo" required>
+                        <option value="">Selecione o processo</option>
+                        <option value="Comerciante">Empresa</option>
+                        <option value="Funcionario">Particular</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Solicitação *</label>
+                    <select class="form-select" name="solicitacao" required>
+                        <option value="">Selecione a solicitação</option>
+                        <option value="Empresarial">Credito</option>
+                        <option value="Particular">DO</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Situação *</label>
+                    <select class="form-select" name="situacao" required>
+                        <option value="">Selecione a situação</option>
+                        <option value="Comerciante">Pendente</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nome *</label>
+                    <input type="text" class="form-control" name="nome" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Apelido *</label>
+                    <input type="text" class="form-control" name="apelido" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Aniversário *</label>
+                    <input type="date" class="form-control" name="aniversario" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">BI *</label>
+                    <input type="text" class="form-control" name="bi" maxlength="13" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Validade BI *</label>
+                    <input type="date" class="form-control" name="validade" required>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">NUIT *</label>
+                    <input type="text" class="form-control" name="nuit" maxlength="9" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Telefone 1 *</label>
+                    <input type="text" class="form-control" name="telefone_1" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Telefone 2</label>
+                    <input type="text" class="form-control" name="telefone_2">
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Gênero *</label>
+                    <select class="form-select" name="genero" required>
+                        <option value="">Selecione o gênero</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Feminino">Feminino</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Endereço *</label>
+                    <textarea class="form-control" name="endereco" rows="2" required></textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Banco</label>
+                    <input type="text" class="form-control" name="banco">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Número da Conta</label>
+                    <input type="text" class="form-control" name="conta">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Observação</label>
+                <textarea class="form-control" name="observacao" rows="3"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Salvar
+            </button>
+            <a href="{{ url_for('clientes.index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

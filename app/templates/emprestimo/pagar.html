@@ -1,0 +1,44 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Prestações para Pagar Hoje{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>Prestações com Vencimento Hoje</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Empréstimo</th>
+                        <th>Valor</th>
+                        <th>Data</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagar %}
+                    <tr>
+                        <td>{{ p.numero }}</td>
+                        <td>{{ p.emprestimo.cliente.nome_completo }}</td>
+                        <td>#{{ p.emprestimo.id }}</td>
+                        <td>{{ "%.2f"|format(p.opcao1) }} MT</td>
+                        <td>{{ p.dataPrevista.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            <a href="{{ url_for('caixa.show', emprestimo_id=p.emprestimo.id) }}" 
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-money-bill"></i> Pagar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Contabilidade{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5>Registros Contábeis</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive" style="max-height: 500px;">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nº operação</th>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Débito +</th>
+                        <th>Crédito -</th>
+                        <th>Saldo =</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#</td>
+                        <td id="dataAtual"></td>
+                        <td>Saldos iniciais</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    {% for item in registos %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.descricao }}</td>
+                        <td>{{ "%.2f"|format(item.debito) }}</td>
+                        <td>{{ "%.2f"|format(item.credito) }}</td>
+                        <td>{{ "%.2f"|format(item.saldo) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Usar data atual do JavaScript
+    document.getElementById('dataAtual').textContent = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

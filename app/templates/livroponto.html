@@ -1,0 +1,130 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Livro de Ponto{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5>Consultar Livro do Ponto</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive" style="max-height: 300px;">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Data</th>
+                        <th>Hora</th>
+                        <th>Situação</th>
+                        <th>Observação</th>
+                        {% if current_user.colaborador and current_user.colaborador.filiacao %}
+                        <th>Sucursal</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in presencas %}
+                    <tr>
+                        <td>{{ item.id }}</td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ item.created_at.strftime('%H:%M') }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if item.estado == 'Entrada' else 'warning' }}">
+                                {{ item.estado }}
+                            </span>
+                        </td>
+                        <td>{{ item.observacao or '-' }}</td>
+                        {% if current_user.colaborador and current_user.colaborador.filiacao %}
+                        <td>{{ current_user.colaborador.filiacao.localizacao }}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>
+            <i class="fas fa-desktop"></i> 
+            {{ 'Registar saída' if presenca else 'Registar entrada' }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('presenca.store') }}">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">User</label>
+                    <input type="text" class="form-control" 
+                           value="{{ current_user.nome }} {{ current_user.apelido }}" 
+                           disabled>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Cod. Nº</label>
+                    <input type="text" class="form-control" 
+                           value="{{ current_user.id }}" 
+                           disabled>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hora</label>
+                    <input type="text" class="form-control" id="horaAtual"
+                           disabled>
+                </div>
+            </div>
+            
+            {% if current_user.colaborador and current_user.colaborador.filiacao %}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Sucursal</label>
+                    <input type="text" class="form-control" 
+                           value="{{ current_user.colaborador.filiacao.localizacao }}" 
+                           disabled>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Situação</label>
+                    <input type="text" class="form-control" 
+                           value="{{ 'Saída' if presenca else 'Entrada' }}" 
+                           disabled>
+                    <input type="hidden" name="estado" value="{{ 'Saída' if presenca else 'Entrada' }}">
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="mb-3">
+                <label class="form-label">Observação</label>
+                <textarea class="form-control" rows="2" name="observacao"></textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    {% if presenca %}
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="fas fa-hand-paper"></i> Entrar
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <button type="reset" class="btn btn-danger w-100">
+                        <i class="fas fa-times"></i> Limpar
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Usar hora atual do JavaScript
+    const now = new Date();
+    const hora = now.toLocaleTimeString('pt-PT', {hour: '2-digit', minute:'2-digit'});
+    document.getElementById('horaAtual').value = hora;
+</script>
+{% endblock %}

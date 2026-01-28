@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+
+{% block page_title %}Entidades{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Lista de Entidades</h3>
+    <a href="{{ url_for('clientes.create') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nova Entidade
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>BI</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.id }}</td>
+                        <td>{{ cliente.nome_completo }}</td>
+                        <td>{{ cliente.email }}</td>
+                        <td>{{ cliente.telefone1 }}</td>
+                        <td>{{ cliente.bi }}</td>
+                        <td>
+                            <a href="{{ url_for('emprestimos.create', client_id=cliente.id) }}" 
+                               class="btn btn-sm btn-success">
+                                <i class="fas fa-plus"></i> Empréstimo
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
